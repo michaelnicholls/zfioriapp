@@ -44,6 +44,7 @@ lo_mr_api->get(
     OTHERS                 = 5 ).
 
 IF sy-subrc = 0.
+  "write: | { lv_mime } |.
 data(lv_string) = cl_abap_codepage=>convert_from(
                   source   = LV_CONTENT
                   codepage = 'UTF-8' ).
@@ -290,8 +291,9 @@ START-OF-SELECTION.
                                                           filetype = 'ASC'
                                                 CHANGING  data_tab = index_html ).
         cl_gui_frontend_services=>gui_download(
-          EXPORTING filename = |{ lv_desktop }\\{ appname }\\i18n\\i18n.propertites|
+          EXPORTING filename = |{ lv_desktop }\\{ appname }\\i18n\\i18n.properties|
                     filetype = 'ASC'
+
           CHANGING  data_tab = i18n_properties ).
         cl_gui_frontend_services=>gui_download( EXPORTING filename = |{ lv_desktop }\\{ appname }\\manifest.json|
                                                           filetype = 'ASC'
@@ -312,8 +314,8 @@ START-OF-SELECTION.
         WRITE / |Files written to the { appname } folder on your Desktop |.
         WRITE / |You can now use |.
         WRITE sa38 HOTSPOT ON COLOR COL_POSITIVE.
-        WRITE | to run /UI5/UI5_REPOSITORY_LOAD to upload a Fiori BSP app from that folder. The suggested name is { appname }_bsp |.
-        WRITE |If you used the suggested name for the BSP app, you can  |.
+        WRITE | to run /UI5/UI5_REPOSITORY_LOAD to upload a Fiori BSP app from that folder. The suggested name is { to_upper( appname  ) }_BSP |.
+        WRITE / |If you used the suggested name for the BSP app, you can  |.
         WRITE test HOTSPOT ON COLOR COL_POSITIVE.
         WRITE / |You then need to add the app and tiles to a |.
         WRITE catalog HOTSPOT ON COLOR COL_POSITIVE.
