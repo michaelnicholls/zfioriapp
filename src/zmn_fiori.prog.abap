@@ -308,6 +308,7 @@ START-OF-SELECTION.
         ULINE.
         DATA(sa38) = 'SA38'.
         DATA(catalog) = 'technical catalog'.
+        data(bc) = 'business catalog'.
         DATA(pfcg) = 'PFCG'.
         DATA(spaces) = 'space/page'.
         DATA(test) = 'test the BSP app'.
@@ -315,13 +316,15 @@ START-OF-SELECTION.
         WRITE / |You can now use |.
         WRITE sa38 HOTSPOT ON COLOR COL_POSITIVE.
         WRITE | to run /UI5/UI5_REPOSITORY_LOAD to upload a Fiori BSP app from that folder. The suggested name is { to_upper( appname  ) }_BSP |.
-        WRITE / |If you used the suggested name for the BSP app, you can  |.
+        WRITE / |If you used the suggested name for the BSP app, you can|.
         WRITE test HOTSPOT ON COLOR COL_POSITIVE.
-        WRITE / |You then need to add the app and tiles to a |.
+        WRITE / |You then need to add the app and tiles to a|.
         WRITE catalog HOTSPOT ON COLOR COL_POSITIVE.
-        WRITE / |Optionally, you can add those tiles to a |.
+         WRITE / |Best practice is to add the tiles to a|.
+        WRITE bc HOTSPOT ON COLOR COL_POSITIVE.
+        WRITE / |Optionally, you can add those tiles to a|.
         WRITE spaces HOTSPOT ON COLOR COL_POSITIVE.
-        WRITE / |And add the technical catalog to a role using |.
+        WRITE / |And add the technical catalog to a role using|.
         WRITE pfcg HOTSPOT ON COLOR COL_POSITIVE.
       CATCH cx_root INTO DATA(lx_error).
         WRITE / |Error  writing files { lx_error->get_longtext( ) } |.
@@ -329,44 +332,45 @@ START-OF-SELECTION.
 
   ENDIF.
 AT LINE-SELECTION.
-       cl_http_server=>if_http_server~get_location( EXPORTING protocol     = 'HTTPS' " Or 'HTTP'
-                                                     IMPORTING host         = DATA(lv_host)
-                                                               port         = DATA(lv_port)
-                                                               out_protocol = DATA(lv_protocol) ).
-  data(sicf) = |{  to_lower( lv_protocol ) }://{ lv_host }:{ lv_port }|.
+  cl_http_server=>if_http_server~get_location( EXPORTING protocol     = 'HTTPS' " Or 'HTTP'
+                                               IMPORTING host         = DATA(lv_host)
+                                                         port         = DATA(lv_port)
+                                                         out_protocol = DATA(lv_protocol) ).
+  DATA(sicf) = |{ to_lower( lv_protocol ) }://{ lv_host }:{ lv_port }|.
   DATA lv_fieldname TYPE string.
 
   GET CURSOR FIELD lv_fieldname.
   IF lv_fieldname = 'CATALOG'.
-
-   call transaction '/UI2/FLPAM'.
-
-  ENDIF.
- IF lv_fieldname = 'PFCG'.
-
-   call transaction 'PFCG'.
-
+    cl_gui_frontend_services=>execute(
+      EXPORTING
+        document = |{ sicf }/sap/bc/ui2/flp?sap-system-login-oninputprocessing=onProceed&sap-client={ sy-mandt }#FLPApplication-manage|
+      EXCEPTIONS
+        OTHERS   = 1 ).
   ENDIF.
 
- IF lv_fieldname = 'SPACES'.
-
-
- cl_gui_frontend_services=>execute(
-    exporting document =  |{ sicf }/sap/bc/ui2/flp?sap-system-login-oninputprocessing=onProceed&sap-client={ sy-mandt }#FLPSpace-manage|
-    exceptions others = 1
-    ).
-
-
+  IF lv_fieldname = 'PFCG'.
+    CALL TRANSACTION 'PFCG'.
   ENDIF.
- IF lv_fieldname = 'TEST'.
 
+  IF lv_fieldname = 'SPACES'.
+    cl_gui_frontend_services=>execute(
+      EXPORTING
+        document = |{ sicf }/sap/bc/ui2/flp?sap-system-login-oninputprocessing=onProceed&sap-client={ sy-mandt }#FLPSpace-manage|
+      EXCEPTIONS
+        OTHERS   = 1 ).
+  ENDIF.
 
- cl_gui_frontend_services=>execute(
-    exporting document =  |{ sicf }/sap/bc/ui5_ui5/sap/{ appname }_bsp/index.html?sap-client={ sy-mandt }|
-    exceptions others = 1
-    ).
-endif.
+  IF lv_fieldname = 'TEST'.
+    cl_gui_frontend_services=>execute(
+      EXPORTING  document = |{ sicf }/sap/bc/ui5_ui5/sap/{ appname }_bsp/index.html?sap-client={ sy-mandt }|
+      EXCEPTIONS OTHERS   = 1 ).
+  ENDIF.
+
   IF lv_fieldname = 'SA38'.
     DATA(bsp) = |{ appname }_bsp|.
-    SUBMIT /ui5/ui5_repository_load WITH ui5rep = bsp VIA SELECTION-SCREEN.
+    SUBMIT /ui5/ui5_repository_load WITH ui5rep = bsp VIA SELECTION-SCREEN AND RETURN.
+  ENDIF.
+
+  IF lv_fieldname = 'BC'.
+    CALL TRANSACTION '/UI2/FLPCM_CUST'.
   ENDIF.
