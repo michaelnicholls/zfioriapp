@@ -73,7 +73,7 @@ ENDIF.
 PARAMETERS: appname type string LOWER CASE default 'zappname',
 binding type char30  as listbox visible length 30  USER-COMMAND b_sel , "DEFAULT 'Z_BINDING_XX',
 
-    entity type char60  as listbox visible length 60 LOWER CASE,
+    entity type char60  as listbox visible length 60 LOWER CASE ,
     title type string LOWER CASE default 'My app',
     desc type string LOWER CASE default 'App description',
     pa_simpl as CHECKBOX.
@@ -88,7 +88,6 @@ lt_data type STANDARD TABLE OF string,
 lt_entitysets type table of zmn_entitysets.
   data gt_list type vrm_values.
 data gt_elist type vrm_values.
-
 AT SELECTION-SCREEN OUTPUT.
   CLEAR gt_list.
 
@@ -205,8 +204,10 @@ AT SELECTION-SCREEN OUTPUT.
   lv_version = substring_after( val = BINDING sub = `- ` ).
  if sy-ucomm = 'B_SEL'.
   clear entity.
-
-
+DATA(lo_service_binding) = xco_abap_repository=>object->srvb->for( lv_binding ).
+data(lv_title) = lo_service_binding->content(  )->get_short_description(  ).
+desc = lv_title.
+title = lv_title.
   clear gt_elist.
    loop at LT_ENTITYSETS into data(lv_entityset) where binding = lv_binding.
      gt_elist = value #( base gt_elist (
