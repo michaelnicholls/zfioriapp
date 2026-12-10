@@ -70,7 +70,7 @@ loop at content ASSIGNING FIELD-SYMBOL(<fs_content>).
 ENDIF.
       ENDMETHOD.
       ENDCLASS.
-PARAMETERS: appname type string LOWER CASE default 'zappname',
+PARAMETERS: appname type c length 15 LOWER CASE default 'zappname',
 binding type char30  as listbox visible length 30  USER-COMMAND b_sel , "DEFAULT 'Z_BINDING_XX',
 
     entity type char60  as listbox visible length 60 LOWER CASE ,
@@ -229,7 +229,7 @@ START-OF-SELECTION.
     WRITE / |Application name, binding, service, and entity set are required|.
   ELSE.
     TRY.
-
+    data(s_appname) = |{ appname }|.
         cl_gui_frontend_services=>get_desktop_directory( CHANGING desktop_directory = lv_desktop ).
         cl_gui_cfw=>flush( ).
         DATA lt_folders TYPE TABLE OF string.
@@ -246,7 +246,7 @@ START-OF-SELECTION.
         DATA(s) = COND string( WHEN pa_simpl = abap_true THEN 'S' ELSE '' ).
         DATA(lo_process) = NEW lcl_process( ).
         DATA(index_html) = LO_process->doit( template = |index.html|
-                                             appname  = appname
+                                             appname  = s_appname
                                              binding  = lv_binding
                                              desc     = desc
                                              entity   = lv_entity
@@ -254,7 +254,7 @@ START-OF-SELECTION.
                                              title    = title ).
         WRITE / | index.html { lines( index_html ) } |.
         DATA(i18n_properties) = lo_process->doit( template = |i18n.properties|
-                                                  appname  = appname
+                                                  appname  = s_appname
                                                   binding  = lv_binding
                                                   desc     = desc
                                                   entity   = lv_entity
@@ -262,7 +262,7 @@ START-OF-SELECTION.
                                                   title    = title ).
         WRITE / | i18n.properties { lines( i18n_properties ) } |.
         DATA(manifest_json) = lo_process->doit( template = |{ lv_version }{ s }_manifest.json|
-                                                appname  = appname
+                                                appname  = s_appname
                                                 binding  = lv_binding
                                                 desc     = desc
                                                 entity   = lv_entity
@@ -270,7 +270,7 @@ START-OF-SELECTION.
                                                 title    = title ).
         WRITE / | manifest.json { lines( manifest_json ) } |.
         DATA(component_js) = lo_process->doit( template = |{ lv_version }_Component.js|
-                                               appname  = appname
+                                               appname  = s_appname
                                                binding  = lv_binding
                                                desc     = desc
                                                entity   = lv_entity
@@ -278,7 +278,7 @@ START-OF-SELECTION.
                                                title    = title ).
         WRITE / | component.js { lines( component_js ) } |.
         DATA(annotation_xml) = lo_process->doit( template = |{ lv_version }_annotation.xml|
-                                                 appname  = appname
+                                                 appname  = s_appname
                                                  binding  = lv_binding
                                                  desc     = desc
                                                  entity   = lv_entity
@@ -321,11 +321,11 @@ START-OF-SELECTION.
         WRITE test HOTSPOT ON COLOR COL_POSITIVE.
         WRITE / |You then need to add the app and tiles to a|.
         WRITE catalog HOTSPOT ON COLOR COL_POSITIVE.
-         WRITE / |Best practice is to add the tiles to a|.
+         WRITE / |Now add the tiles to a|.
         WRITE bc HOTSPOT ON COLOR COL_POSITIVE.
         WRITE / |Optionally, you can add those tiles to a|.
         WRITE spaces HOTSPOT ON COLOR COL_POSITIVE.
-        WRITE / |And add the technical catalog to a role using|.
+        WRITE / |And add the business catalog to a role using|.
         WRITE pfcg HOTSPOT ON COLOR COL_POSITIVE.
       CATCH cx_root INTO DATA(lx_error).
         WRITE / |Error  writing files { lx_error->get_longtext( ) } |.
