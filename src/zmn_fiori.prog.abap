@@ -229,7 +229,7 @@ START-OF-SELECTION.
     WRITE / |Application name, binding, service, and entity set are required|.
   ELSE.
     TRY.
-    data(s_appname) = |{ appname }|.
+    data(s_appname) = |{ to_lower( appname ) }|.
         cl_gui_frontend_services=>get_desktop_directory( CHANGING desktop_directory = lv_desktop ).
         cl_gui_cfw=>flush( ).
         DATA lt_folders TYPE TABLE OF string.
@@ -313,7 +313,7 @@ START-OF-SELECTION.
         DATA(pfcg) = 'PFCG'.
         DATA(spaces) = 'space/page'.
         DATA(test) = 'test the BSP app'.
-        WRITE / |Files written to the { appname } folder on your Desktop |.
+        WRITE / |Files written to the { appname } folder on your Desktop | color col_total.
         WRITE / |You can now use |.
         WRITE sa38 HOTSPOT ON COLOR COL_POSITIVE.
         WRITE | to run /UI5/UI5_REPOSITORY_LOAD to upload a Fiori BSP app from that folder. The suggested name is { to_upper( appname  ) }_BSP |.
